@@ -796,6 +796,11 @@ body.dark-theme .upcoming-race-distance {
     color: var(--color-muted);
 }
 
+.race-info-item.fee-item {
+    background-color: rgba(149, 165, 166, 0.1);
+    color: var(--color-muted);
+}
+
 body.dark-theme .race-info-item.reg-open,
 body.dark-theme .race-info-item.reg-close {
     background-color: var(--color-info-bg);

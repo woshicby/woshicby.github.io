@@ -404,6 +404,16 @@ function showRaceTooltip(event, races) {
            `;
        }
        
+       // 显示报名费
+       if (race.registrationFee !== undefined && race.registrationFee !== null) {
+           const feeText = race.registrationFee === 0 ? '免费' : race.registrationFee + '元';
+           content += `
+               <div class="race-tooltip-item">
+                   <span class="race-tooltip-label">报名费：</span>${feeText}
+               </div>
+           `;
+       }
+       
        // 显示定房状态
        if (race.accommodationBooked !== undefined && race.accommodationBooked !== null) {
            const booked = race.accommodationBooked;
@@ -1135,6 +1145,12 @@ function createRaceItemElement(race, isPendingLottery = false) {
     // 未参加原因(DNS)
     if (race.status === 'dns' && race.dnsReason) {
         extraInfoItems.push(`<span class="race-info-item acc-not-needed">原因：${race.dnsReason}</span>`);
+    }
+    
+    // 报名费
+    if (race.registrationFee !== undefined && race.registrationFee !== null) {
+        const feeText = race.registrationFee === 0 ? '免费' : race.registrationFee + '元';
+        extraInfoItems.push(`<span class="race-info-item fee-item">报名费：${feeText}</span>`);
     }
     
     if (extraInfoItems.length > 0) {
