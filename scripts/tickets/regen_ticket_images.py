@@ -98,17 +98,20 @@ def main():
     local = OrderedDict()
 
     def put(key, paths):
-        """合入条目: 保持既有顺序, 新路径按出现序追加, 去重"""
+        """合入条目: 去重 + 自然排序(电影票票根 PNG 按 CJK 码位自然落末位,
+        与既有 40 个新命名 key 的排序一致; 修复合并既有 [票根] 条目再追加照片时
+        票根被留在首位的伪影, 2026-12-07)"""
         paths = [p for p in paths if p]
         if not paths:
             return
         cur = local.get(key)
         if cur is None:
-            local[key] = list(dict.fromkeys(paths))
+            local[key] = sorted(dict.fromkeys(paths))
         else:
             extra = [p for p in paths if p not in cur]
             if extra:
                 cur.extend(extra)
+                cur.sort()
 
     # 1) 发布版既有条目（非标准映射的权威来源, 如 20260906_超市购物→家佳源购物/）
     for k, v in pub_existing.items():
@@ -140,16 +143,17 @@ def main():
             warns.append(f'本地映射文件目录无图片: {d}')
         put(k, files)
 
-    # 4) 标准目录自动扫描（目录名 == key, 尚未覆盖的卡片）
+    # 4) 标准目录扫描（目录名 == key）: 与既有条目取并集, 既有 key 新增的照片也能收录
+    #    (put 幂等去重; 非标准 key 无同名目录, scan 返回空, 不受影响)
     warned_empty = set()
-    for k in sorted(card_keys - set(local.keys())):
+    for k in sorted(card_keys):
         d = os.path.join(IMG_DIR, k)
         if not os.path.isdir(d):
             continue
         files = scan(k)
         if files:
             put(k, files)
-        else:
+        elif k not in local:
             warned_empty.add(k)
             warns.append(f'空目录(无图片, 不索引): {k}')
 

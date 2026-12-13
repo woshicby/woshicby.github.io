@@ -1089,94 +1089,7 @@ body.reviews-page {
     text-decoration: underline;
 }
 
-/* 观影记录区域 */
-.detail-tickets-section {
-    padding: var(--spacing-lg);
-}
-
-.detail-tickets-title {
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-semibold);
-    color: var(--secondary-color);
-    margin: 0 0 var(--spacing-sm) 0;
-}
-
-/* 观影记录卡片网格布局 */
-.detail-tickets-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: var(--spacing-md);
-}
-
-.detail-ticket-card {
-    background: var(--card-bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-md);
-    overflow: hidden;
-    cursor: pointer;
-    transition: var(--transition-default);
-}
-
-.detail-ticket-card:hover {
-    border-color: var(--secondary-color);
-    box-shadow: var(--shadow-medium);
-    transform: translateY(-2px);
-}
-
-/* 缩略图 */
-.detail-ticket-thumb {
-    position: relative;
-    width: 100%;
-    height: 180px;
-    background: var(--light-accent);
-    overflow: hidden;
-}
-
-.detail-ticket-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.detail-ticket-thumb.detail-ticket-no-img {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3rem;
-    opacity: 0.3;
-}
-
-.detail-ticket-img-count {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    background: var(--black-transparent-70);
-    color: var(--white);
-    font-size: var(--font-size-2xs);
-    padding: 2px 8px;
-    border-radius: var(--border-radius-sm);
-}
-
-/* 票据信息（紧凑） */
-.detail-ticket-info {
-    padding: var(--spacing-sm) var(--spacing-md);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: var(--font-size-xs);
-    color: var(--text-color);
-    line-height: 1.4;
-}
-
-.detail-ticket-date {
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-color);
-    font-size: var(--font-size-sm-plus);
-}
-
-.detail-ticket-loc {
-    color: var(--light-text);
-}
+/* 观影记录区域（票据卡片样式已移至 CSS/common.css 共享组件，与座位页共用） */
 
 /* 二层详情窗口（在影评详情之上） */
 .ticket-detail-overlay-2 {
@@ -1190,17 +1103,8 @@ body.reviews-page {
     }
 
     .detail-review-section,
-    .detail-review-content-section,
-    .detail-tickets-section {
+    .detail-review-content-section {
         padding: var(--spacing-md);
-    }
-
-    .detail-tickets-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .detail-ticket-thumb {
-        height: 160px;
     }
 }
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影院座位 - BY的个人网站</title>
+    
+    <meta name="description" content="BY坐过的影院座位记录，按影院和影厅生成座位图，悬停查看座位评价与观影列表。">
+    <meta name="keywords" content="影院,影厅,座位图,观影记录,座位评价">
+    <meta name="author" content="woshicby">
+    <meta name="robots" content="index, follow">
+    
+    <meta property="og:title" content="影院座位 - BY的个人网站">
+    <meta property="og:description" content="BY坐过的影院座位记录，按影院和影厅生成座位图，悬停查看座位评价与观影列表。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://woshicby.github.io/seats.html">
+    <meta property="og:image" content="https://woshicby.github.io/images/profile-photo.jpg">
+    <meta property="og:site_name" content="BY的个人网站">
+    <meta property="og:locale" content="zh_CN">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="影院座位 - BY的个人网站">
+    <meta name="twitter:description" content="BY坐过的影院座位记录，按影院和影厅生成座位图，悬停查看座位评价与观影列表。">
+    <meta name="twitter:image" content="https://woshicby.github.io/images/profile-photo.jpg">
+    
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "BY的影院座位记录",
+        "url": "https://woshicby.github.io/seats.html",
+        "description": "坐过的影院座位记录，按影院和影厅生成座位图，悬停查看座位评价与观影列表",
+        "author": {
+            "@type": "Person",
+            "name": "woshicby"
+        }
+    }
+    </script>
+
+    <link rel="stylesheet" href="./CSS/common.css">
+    <link rel="stylesheet" href="./CSS/pages/seats.css">
+    <link rel="stylesheet" href="./CSS/pages/tickets.css">
+    <link rel="icon" href="./images/favicon.ico" type="image/x-icon">
+    <link rel="canonical" href="https://woshicby.github.io/seats.html">
+    
+    <script src="./JS/common/navigation.js"></script>
+    <script src="./JS/common/back-to-top.js"></script><!-- 返回顶部按钮 -->
+    <script src="./JS/common/theme-toggle.js"></script>
+    <script src="./JS/common/background-lazy-load.js"></script>
+    <script src="./JS/common/common.js"></script>
+    <script src="./JS/pages/seats.js"></script>
+</head>
+<body class="seats-page">
+    <div class="header clearfix wrapper">
+        <h1>影院座位</h1>
+        <div class="nav">
+            <ul class="clearfix">
+                <li>
+                    <label class="theme-toggle">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="theme-toggle-slider"></span>
+                    </label>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <button class="nav-toggle" aria-label="切换导航菜单" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+    
+    <div class="mainbox clearfix wrapper">
+        <section class="seats-toolbar">
+            <div class="seats-search">
+                <input type="text" id="seats-search-input" placeholder="搜索影院、影厅...">
+            </div>
+            <div class="advanced-filter">
+                <button class="advanced-filter-toggle" id="seats-adv-toggle">⚙ 高级筛选</button>
+                <div class="advanced-filter-options collapsed" id="seats-adv-options">
+                    <div class="filter-group">
+                        <label class="filter-group-label">影院</label>
+                        <div class="filter-group-btns" id="seats-cinema-filter">
+                            <!-- 由JS动态生成 -->
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-group-label">影厅</label>
+                        <div class="filter-group-btns" id="seats-hall-filter">
+                            <!-- 由JS动态生成 -->
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-group-label">厅特色</label>
+                        <div class="filter-group-btns" id="seats-feature-filter">
+                            <!-- 由JS动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="seats-stats">
+                <span class="stat-item"><span class="stat-label">当前</span><span id="stat-current" class="stat-value">0</span></span>
+                <span class="stat-item"><span class="stat-label">影厅总计</span><span id="stat-total" class="stat-value">0</span></span>
+                <span class="stat-item"><span class="stat-label">影院</span><span id="stat-cinemas" class="stat-value">0</span></span>
+                <span class="stat-item"><span class="stat-label">观影</span><span id="stat-visits" class="stat-value">0</span></span>
+                <span class="stat-item"><span class="stat-label">有评价座</span><span id="stat-rated" class="stat-value">0</span></span>
+                <a href="./tickets.html">🎫 票据收藏 →</a>
+                <span id="seats-footnote" class="seats-footnote"></span>
+            </div>
+        </section>
+
+        <div id="seats-filter-info" class="filter-info" style="display: none;">
+            <div id="seats-filter-tags" class="filter-tags"></div>
+            <button id="seats-clear-filter" class="clear-filter-btn">清除所有</button>
+        </div>
+
+        <section class="seats-list">
+            <div id="seats-masonry" class="seats-masonry">
+                <div class="loading">加载中...</div>
+            </div>
+            <div class="seats-sentinel" id="seats-sentinel" style="display: none;"></div>
+        </section>
+    </div>
+
+    <!-- 影厅详情遮罩层（完整座位图） -->
+    <div class="hall-detail-overlay" id="hall-detail-overlay">
+        <button class="hall-detail-close" id="hall-detail-close" aria-label="关闭">&times;</button>
+        <div class="hall-detail-content" id="hall-detail-content">
+            <!-- 动态填充 -->
+        </div>
+    </div>
+
+    <!-- 二层票据详情窗口（叠在影厅窗口之上，与影评页观影记录窗口同款结构） -->
+    <div class="ticket-detail-overlay" id="hall-ticket-detail-overlay">
+        <button class="ticket-detail-close" id="hall-ticket-detail-close" aria-label="关闭">&times;</button>
+        <div class="ticket-detail-content" id="hall-ticket-detail-content">
+            <!-- 动态填充 -->
+        </div>
+    </div>
+    
+    <div class="foot wrapper">
+        <span>Github用户：woshicby&nbsp&nbsp版权所有&copy</span>
+    </div>
+</body>
+</html>

@@ -383,3 +383,141 @@
 .back-to-top:active {
     transform: translateY(0);
 }
+
+/* ==========================================
+   票据卡片（观影记录）— 影评页详情 / 座位页影厅弹窗共用
+   ========================================== */
+.detail-tickets-section {
+    padding: var(--spacing-lg);
+}
+
+.detail-tickets-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--secondary-color);
+    margin: 0 0 var(--spacing-sm) 0;
+}
+
+/* 观影记录卡片网格布局 */
+.detail-tickets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--spacing-md);
+}
+
+.detail-ticket-card {
+    background: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    transition: var(--transition-default);
+}
+
+.detail-ticket-card:hover {
+    border-color: var(--secondary-color);
+    box-shadow: var(--shadow-medium);
+}
+
+/* 可点击卡片（整卡跳转：影评页打开二层详情 / 座位页打开影评页） */
+.detail-ticket-card.clickable {
+    cursor: pointer;
+}
+
+.detail-ticket-card.clickable:hover {
+    transform: translateY(-2px);
+}
+
+/* 缩略图 */
+.detail-ticket-thumb {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    background: var(--light-accent);
+    overflow: hidden;
+}
+
+.detail-ticket-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-ticket-thumb.detail-ticket-no-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    opacity: 0.3;
+}
+
+.detail-ticket-img-count {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: var(--black-transparent-70);
+    color: var(--white);
+    font-size: var(--font-size-2xs);
+    padding: 2px 8px;
+    border-radius: var(--border-radius-sm);
+}
+
+/* 票据信息（紧凑） */
+.detail-ticket-info {
+    padding: var(--spacing-sm) var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--font-size-xs);
+    color: var(--text-color);
+    line-height: 1.4;
+}
+
+.detail-ticket-title {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.detail-ticket-date {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-color);
+    font-size: var(--font-size-sm-plus);
+}
+
+.detail-ticket-loc {
+    color: var(--light-text);
+}
+
+/* 座位页：悬停座位图上的座位时，对应观影记录卡片发光（明显提示：加粗描边 + 大范围光晕 + 轻微抬起） */
+.detail-ticket-card.seat-glow {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px var(--secondary-color), 0 0 24px 6px var(--secondary-color);
+    transform: translateY(-3px) scale(1.02);
+}
+
+/* 票据附带的观影评价（可选，卡底） */
+.detail-ticket-note {
+    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-sm);
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    background: var(--light-accent);
+    border-top: 1px solid var(--border-color);
+    line-height: 1.5;
+}
+
+/* 响应式 */
+@media (max-width: 600px) {
+    .detail-tickets-section {
+        padding: var(--spacing-md);
+    }
+
+    .detail-tickets-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-ticket-thumb {
+        height: 160px;
+    }
+}

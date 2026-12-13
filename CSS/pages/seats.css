@@ -1,0 +1,901 @@
+/* ==========================================
+  影院座位页面样式（卡片版）
+  卡片瀑布流 + 懒加载 + 高级筛选；点卡片弹完整座位图
+  ========================================== */
+
+body.seats-page {
+    padding-bottom: var(--spacing-xxl);
+    --seat-size: clamp(11px, 2vw, 18px);
+}
+
+.seats-page .mainbox {
+    margin: var(--spacing-xl) auto;
+    padding: var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* ==========================================
+  工具栏（搜索 + 高级筛选 + 统计）
+  ========================================== */
+
+.seats-page .seats-toolbar {
+    background-color: var(--card-bg-color);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-light);
+    transition: var(--transition-default);
+    position: sticky;
+    top: 20px;
+    z-index: 100;
+    border: 2px solid transparent;
+}
+
+.seats-page .seats-toolbar:hover {
+    box-shadow: var(--shadow-medium);
+    border-color: var(--secondary-color);
+}
+
+.seats-page .seats-search input {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    font-size: 1rem;
+    background-color: var(--card-bg-color);
+    color: var(--text-color);
+    transition: var(--transition-default);
+}
+
+.seats-page .seats-search input:focus {
+    outline: none;
+    border-color: var(--secondary-color);
+    box-shadow: var(--shadow-ring-active);
+}
+
+.seats-page .seats-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-md) var(--spacing-lg);
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--border-color);
+}
+
+.seats-page .seats-stats .stat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.seats-page .seats-stats .stat-label {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.seats-page .seats-stats .stat-value {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-lg);
+    color: var(--heading-color);
+}
+
+.seats-page .seats-stats a {
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+
+.seats-page .seats-stats a:hover {
+    text-decoration: underline;
+}
+
+.seats-page .seats-footnote {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+}
+
+/* ==========================================
+  高级筛选（与票据收藏同款）
+  ========================================== */
+
+.seats-page .advanced-filter {
+    margin-bottom: var(--spacing-md);
+}
+
+.seats-page .advanced-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: var(--card-bg-color);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: var(--font-size-sm-plus);
+    transition: var(--transition-default);
+}
+
+.seats-page .advanced-filter-toggle:hover {
+    border-color: var(--secondary-color);
+}
+
+.seats-page .advanced-filter-options {
+    margin-top: var(--spacing-sm);
+    overflow: hidden;
+    max-height: 800px;
+    opacity: 1;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+}
+
+.seats-page .advanced-filter-options.collapsed {
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.seats-page .advanced-filter-options .filter-group {
+    margin-bottom: var(--spacing-sm);
+}
+
+.seats-page .advanced-filter-options .filter-group:last-child {
+    margin-bottom: 0;
+}
+
+.seats-page .filter-group-label {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-weight: var(--font-weight-semibold);
+}
+
+.seats-page .filter-group-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+}
+
+.seats-page .filter-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    background: var(--card-bg-color);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: var(--font-size-xs);
+    transition: var(--transition-default);
+    white-space: nowrap;
+}
+
+.seats-page .filter-btn:hover {
+    border-color: var(--secondary-color);
+    color: var(--text-color);
+}
+
+.seats-page .filter-btn.active {
+    background: var(--secondary-color);
+    color: var(--white);
+    border-color: var(--secondary-color);
+}
+
+/* ==========================================
+  筛选条件展示
+  ========================================== */
+
+.seats-page .filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    align-items: center;
+    flex: 1;
+}
+
+.seats-page .filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--secondary-color);
+    color: var(--white);
+    padding: 4px 10px;
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-sm-plus);
+    transition: var(--transition-default);
+}
+
+.seats-page .filter-tag:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.seats-page .filter-tag-remove {
+    background: none;
+    border: none;
+    color: var(--white);
+    cursor: pointer;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-circle);
+    transition: var(--transition-default);
+    font-size: var(--font-size-base);
+    line-height: 1;
+}
+
+.seats-page .filter-tag-remove:hover {
+    background-color: var(--white-transparent-30);
+}
+
+.seats-page .clear-filter-btn {
+    background-color: var(--primary-color);
+    color: var(--white);
+    border: none;
+    padding: 6px 14px;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-sm-plus);
+    transition: var(--transition-default);
+    white-space: nowrap;
+}
+
+.seats-page .clear-filter-btn:hover {
+    background-color: var(--primary-hover-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+/* ==========================================
+  卡片瀑布流
+  ========================================== */
+
+.seats-page .seats-list {
+    position: relative;
+}
+
+.seats-page .seats-masonry {
+    position: relative;
+}
+
+.seats-page .seats-masonry .masonry-column {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+}
+
+.seats-page .loading,
+.seats-page .seats-empty {
+    text-align: center;
+    padding: var(--spacing-xxl);
+    color: var(--text-muted);
+    font-size: var(--font-size-base);
+}
+
+.seats-page .seats-sentinel {
+    text-align: center;
+    padding: var(--spacing-lg);
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.seats-page .hall-card {
+    border-radius: var(--border-radius-md);
+    border: 2px solid transparent;
+    background-color: var(--card-bg-color);
+    box-shadow: var(--shadow-light);
+    transition: var(--transition-default);
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    margin-bottom: var(--spacing-md);
+}
+
+.seats-page .hall-card:hover {
+    border-color: var(--secondary-color);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-medium);
+}
+
+.seats-page .hall-card:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+.seats-page .hall-card-head {
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-sm);
+}
+
+.seats-page .hall-card-title {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--heading-color);
+}
+
+.seats-page .hall-card-cinema {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.seats-page .hall-card-map {
+    padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm);
+    overflow-x: auto;
+}
+
+.seats-page .hall-card-map .seat-screen {
+    height: 14px;
+    width: 100%;
+    margin: 0 0 8px;
+    border-radius: 0 0 8px 8px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+}
+
+.seats-page .hall-card-map .seat-flexmap {
+    --seat-size: 8px;
+    padding: 2px 0;
+}
+
+.seats-page .hall-card-map .seat-frow {
+    gap: 1px;
+}
+
+.seats-page .hall-card-map .seat-rowlabel {
+    display: none;
+}
+
+.seats-page .hall-card-map .seat-cell {
+    border-radius: 2px;
+}
+
+.seats-page .hall-card-map .seat-cell.visited,
+.seats-page .hall-card-map .seat-cell.reviewed {
+    font-size: 6px;
+}
+
+.seats-page .hall-card-map .seat-cell.disabled,
+.seats-page .hall-card-map .seat-cell.maintenance {
+    font-size: 6px;
+}
+
+.seats-page .hall-card-map .seat-vaile {
+    width: 5px;
+}
+
+.seats-page .hall-card-map .seat-haisle {
+    height: 5px;
+}
+
+.seats-page .hall-card-map .seat-hrefline {
+    margin: 3px 0;
+    border-top-width: 1px;
+}
+
+.seats-page .hall-card-map .seat-cell.zone-0,
+.seats-page .hall-card-map .seat-cell.zone-1,
+.seats-page .hall-card-map .seat-cell.zone-2,
+.seats-page .hall-card-map .seat-cell.zone-3,
+.seats-page .hall-card-map .seat-cell.zone-base,
+.seats-page .hall-card-map .seat-cell.zone-wplus {
+    border-width: 1px;
+}
+
+.seats-page .hall-card-map .seat-cell.visited:hover,
+.seats-page .hall-card-map .seat-cell.reviewed:hover {
+    transform: none;
+}
+
+.seats-page .hall-card-map .seat-centerline {
+    display: none;
+}
+
+.seats-page .hall-card-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.seats-page .hall-card-stat.rated {
+    color: var(--accent-color);
+    font-weight: var(--font-weight-semibold);
+}
+
+.seats-page .hall-card-date {
+    margin-left: auto;
+}
+
+/* ==========================================
+  影厅详情弹窗（完整座位图）
+  ========================================== */
+
+.hall-detail-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--black-transparent-85);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    padding: var(--spacing-lg);
+    box-sizing: border-box;
+}
+
+.hall-detail-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 二层票据详情窗口：叠在影厅窗口(9999)与提示框(10001)之上 */
+#hall-ticket-detail-overlay {
+    z-index: 10002;
+}
+
+.hall-detail-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--border-radius-circle);
+    border: none;
+    background: var(--white-transparent-15);
+    color: var(--white);
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.2s ease;
+    z-index: 10001;
+}
+
+.hall-detail-close:hover {
+    background: var(--white-transparent-30);
+    transform: rotate(90deg);
+}
+
+.hall-detail-content {
+    position: relative;
+    /* 面板宽帽 3200px：IMAX（32 座）在 4K 下 80px 座宽约 2968px 可完整放下，
+       超宽屏上不再把 90vw 拉出 4600px 大卡 */
+    width: min(90vw, 3200px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card-bg-color, var(--white));
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-modal);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    z-index: 10000;
+    padding: var(--spacing-xl);
+    box-sizing: border-box;
+}
+
+.hall-detail-overlay.active .hall-detail-content {
+    transform: scale(1);
+}
+
+/* 大屏弹窗：座位格随视口放大（上限 80px），所有图内元素经 .seat-flexmap 的
+   派生变量等比放大。2.35vw−1px 保证最宽厅（32 座+间隙+排号）不超出 90vw 面板内宽 */
+.seats-page .hall-detail-content {
+    --seat-size: clamp(11px, calc(2.35vw - 1px), 80px);
+}
+
+/* ==========================================
+  座位图
+  ========================================== */
+
+.seats-page .seat-map-header {
+    margin-bottom: var(--spacing-md);
+}
+
+.seats-page .seat-map-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--heading-color);
+}
+
+.seats-page .seat-map-sub {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    margin-top: 4px;
+}
+
+/* 影厅整体备注（配置 note 字段，如坐感评价） */
+.seats-page .seat-map-note {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-left: 3px solid var(--secondary-color);
+    background-color: var(--hover-background);
+    border-radius: var(--border-radius-sm);
+    display: inline-block;
+}
+
+.seats-page .seat-stage {
+    /* 宽=内容宽（座位区），银幕 100% 即与座位区左右对齐；超出面板时按 100% 封顶 */
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.seats-page .seat-screen {
+    height: var(--screen-height);
+    width: 100%;
+    margin: 0 0 var(--spacing-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(to bottom, var(--primary-color), var(--primary-hover-color));
+    color: #ffffff;
+    font-size: var(--screen-font);
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+    border-radius: 0 0 var(--screen-radius) var(--screen-radius);
+}
+
+.seats-page .seat-flexmap {
+    /* 图内元素一律随 --seat-size 等比缩放（间隙/数字/边框/中线/过道/银幕/排号）：
+       大屏上座位放大时其余元素同步放大，不会出现"格子大、缝隙和数字显小"。
+       派生量在各自容器解析 --seat-size（弹窗=视口比例，卡片=固定 8px），
+       卡片另有显式覆盖（1px 间隙等）不受影响。 */
+    --seat-gap: calc(var(--seat-size) * 0.12);
+    --seat-font: calc(var(--seat-size) * 0.35);
+    --seat-border: max(2px, calc(var(--seat-size) * 0.085));
+    --seat-radius: calc(var(--seat-size) * 0.12);
+    --vaile-width: calc(var(--seat-size) * 0.55);
+    --haisle-height: calc(var(--seat-size) * 0.55);
+    --hrefline-margin: calc(var(--seat-size) * 0.27);
+    --hrefline-border: max(1px, calc(var(--seat-size) * 0.077));
+    --screen-height: calc(var(--seat-size) * 1.08);
+    --screen-font: calc(var(--seat-size) * 0.45);
+    --screen-radius: calc(var(--seat-size) * 0.55);
+    --rowlabel-font: calc(var(--seat-size) * 0.42);
+    --rowlabel-width: calc(var(--seat-size) * 1.15);
+    --rowlabel-pad: calc(var(--seat-size) * 0.23);
+    --centerline-border: max(1px, calc(var(--seat-size) * 0.085));
+    --special-border: max(1px, calc(var(--seat-size) * 0.05));
+    position: relative;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow-x: auto;
+    padding: var(--spacing-xs) 0;
+}
+
+.seats-page .seat-frow {
+    display: flex;
+    align-items: center;
+    gap: var(--seat-gap);
+}
+
+.seats-page .seat-vaile {
+    width: var(--vaile-width);
+    flex-shrink: 0;
+}
+
+.seats-page .seat-haisle {
+    height: var(--haisle-height);
+}
+
+.seats-page .seat-hrefline {
+    height: 0;
+    margin: var(--hrefline-margin) 0;
+    border-top: var(--hrefline-border) dashed rgba(231, 76, 60, 0.4);
+}
+
+.seats-page .seat-rowlabel {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: var(--rowlabel-pad);
+    color: var(--text-muted);
+    font-size: var(--rowlabel-font);
+    min-width: var(--rowlabel-width);
+}
+
+.seats-page .seat-cell {
+    width: var(--seat-size);
+    height: var(--seat-size);
+    border-radius: var(--seat-radius);
+    position: relative;
+    box-sizing: border-box;
+}
+
+.seats-page .seat-cell.empty {
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+.seats-page .seat-cell.spacer {
+    background: none;
+    border: none;
+}
+
+.seats-page .seat-cell.disabled {
+    background-color: rgba(128, 128, 128, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--seat-font);
+    line-height: 1;
+    cursor: default;
+    user-select: none;
+}
+
+.seats-page .seat-cell.maintenance {
+    background-color: rgba(128, 128, 128, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--seat-font);
+    line-height: 1;
+    color: rgba(128, 128, 128, 0.9);
+    cursor: default;
+    user-select: none;
+}
+
+.seats-page .seat-cell.visited {
+    background-color: #2ecc71;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--seat-font);
+    line-height: 1;
+    font-weight: 600;
+    color: var(--white);
+    user-select: none;
+}
+
+.seats-page .seat-cell.reviewed {
+    background-color: var(--accent-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--seat-font);
+    line-height: 1;
+    font-weight: 600;
+    color: var(--white);
+    user-select: none;
+}
+
+.seats-page .seat-cell.special {
+    background-color: rgba(230, 128, 34, 0.45);
+    border: var(--special-border) solid #e67e22;
+    box-sizing: border-box;
+    cursor: default;
+}
+
+/* 边框只归类别类(zone-* / .special)管，到访/评价类(.visited/.reviewed)只设底色与数字，
+   不声明边框 → 到访/评价特殊座直接继承类别边框，与分区边框无覆盖冲突。 */
+/* 底色归状态：文件序 .special 在 .visited/.reviewed 之后会把橙底压过去，
+   这里显式拉回状态底色 → 到访特殊座 = 绿底+类别边，评价 = 紫底+类别边，坐过/有评价全页底色统一。 */
+.seats-page .seat-cell.special.visited {
+    background-color: #2ecc71;
+}
+
+.seats-page .seat-cell.special.reviewed {
+    background-color: var(--accent-color);
+}
+
+/* 非 W+ 特殊座类别（零重力/躺椅等）：紫色，与 W+ 橙色区分；到访/评价底色仍由 .special.visited/.reviewed 统一 */
+.seats-page .seat-cell.special-alt {
+    background-color: rgba(155, 89, 182, 0.40);
+    border: var(--special-border) solid #9b59b6;
+}
+
+/* 价格区边框（官方样式；rules 按出现顺序取色，最多 4 个非默认区）；默认区 = 浅蓝边 */
+.seats-page .seat-cell.zone-0 {
+    border: var(--seat-border) solid rgba(231, 76, 60, 0.85);
+}
+
+.seats-page .seat-cell.zone-1 {
+    border: var(--seat-border) solid rgba(241, 196, 15, 0.85);
+}
+
+.seats-page .seat-cell.zone-2 {
+    border: var(--seat-border) solid rgba(46, 204, 113, 0.8);
+}
+
+.seats-page .seat-cell.zone-3 {
+    border: var(--seat-border) solid rgba(155, 89, 182, 0.8);
+}
+
+.seats-page .seat-cell.zone-base {
+    border: var(--seat-border) solid rgba(93, 173, 226, 0.8);
+}
+
+/* W+专享区：分区型（橙边框），座内底色归状态（默认/坐过/维修/评价） */
+.seats-page .seat-cell.zone-wplus {
+    border: var(--seat-border) solid rgba(230, 128, 34, 0.85);
+}
+
+.seats-page .seat-cell.visited:hover,
+.seats-page .seat-cell.reviewed:hover {
+    transform: scale(1.18);
+}
+
+.seats-page .seat-centerline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    margin-left: calc(var(--centerline-border) / -2);
+    border-left: var(--centerline-border) dashed rgba(231, 76, 60, 0.65);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.seats-page .seat-legend {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    margin-top: var(--spacing-md);
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.seats-page .legend-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 4px;
+    vertical-align: -2px;
+}
+
+.seats-page .legend-swatch.visited {
+    background-color: #2ecc71;
+}
+
+.seats-page .legend-swatch.reviewed {
+    background-color: var(--accent-color);
+}
+
+.seats-page .legend-swatch.special {
+    background-color: rgba(230, 128, 34, 0.45);
+    border: 1px solid #e67e22;
+}
+
+.seats-page .legend-swatch.special-alt {
+    background-color: rgba(155, 89, 182, 0.40);
+    border: 1px solid #9b59b6;
+}
+
+.seats-page .legend-swatch.maintenance {
+    background-color: rgba(128, 128, 128, 0.35);
+}
+
+.seats-page .legend-swatch.zone-0 {
+    background: none;
+    border: 2px solid rgba(231, 76, 60, 0.85);
+}
+
+.seats-page .legend-swatch.zone-1 {
+    background: none;
+    border: 2px solid rgba(241, 196, 15, 0.85);
+}
+
+.seats-page .legend-swatch.zone-2 {
+    background: none;
+    border: 2px solid rgba(46, 204, 113, 0.8);
+}
+
+.seats-page .legend-swatch.zone-3 {
+    background: none;
+    border: 2px solid rgba(155, 89, 182, 0.8);
+}
+
+.seats-page .legend-swatch.zone-base {
+    background: none;
+    border: 2px solid rgba(93, 173, 226, 0.8);
+}
+
+.seats-page .legend-swatch.zone-wplus {
+    background: none;
+    border: 2px solid rgba(230, 128, 34, 0.85);
+}
+
+/* ==========================================
+  观影记录列表（弹窗座位图下方，仿票据页记录样式）
+  ========================================== */
+
+.seats-page .seat-visitlog {
+    margin-top: var(--spacing-md);
+    border-top: 1px solid var(--border-color);
+    padding-top: var(--spacing-sm);
+}
+
+/* 观影记录卡片：.detail-tickets-* 样式在 CSS/common.css（与影评页共享） */
+
+/* ==========================================
+  座位提示框
+  ========================================== */
+
+.seats-page .seat-tooltip {
+    position: fixed;
+    /* 必须高于影厅详情弹窗（overlay 9999 / content 10000），否则被弹窗盖住不可见 */
+    z-index: 10001;
+    max-width: 300px;
+    background-color: var(--card-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-medium);
+    padding: var(--spacing-sm-plus) var(--spacing-md);
+    font-size: var(--font-size-sm);
+    color: var(--text-color);
+    pointer-events: none;
+}
+
+.seats-page .seat-tooltip-title {
+    font-weight: var(--font-weight-bold);
+    color: var(--heading-color);
+    margin-bottom: 4px;
+}
+
+/* 座位评价（针对座位本身，cinema-seats.json seatNotes） */
+.seats-page .seat-tooltip-seatnote {
+    background-color: var(--hover-background);
+    border-left: 3px solid var(--secondary-color);
+    border-radius: var(--border-radius-sm);
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+}
+
+.seats-page .seat-tooltip-visits {
+    border-top: 1px solid var(--border-color);
+    padding-top: 6px;
+}
+
+.seats-page .seat-tooltip-visit {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    line-height: 1.6;
+}
+
+.seats-page .seat-tooltip-visit a {
+    color: var(--secondary-color);
+    text-decoration: none;
+}
+
+.seats-page .seat-tooltip-visit a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+  移动端
+  ========================================== */
+
+@media (max-width: 768px) {
+    .seats-page .seats-footnote {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .seats-page .hall-detail-content {
+        padding: var(--spacing-md);
+    }
+}

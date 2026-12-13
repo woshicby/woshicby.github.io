@@ -556,6 +556,38 @@ section {
    gap: var(--spacing-sm);
 }
 
+/* 详情弹窗跨页跳转行(影评详情↔票据详情 共用) */
+.detail-crosslinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--border-color);
+}
+
+.detail-crosslink {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: var(--card-bg-color);
+    color: var(--text-color);
+    font-size: var(--font-size-sm-plus);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: var(--transition-default);
+}
+
+.detail-crosslink:hover {
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light);
+}
+
 /* ==========================================
   通用动画 keyframes(工具页共用)
   ========================================== */

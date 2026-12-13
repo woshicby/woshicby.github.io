@@ -600,18 +600,32 @@ function extractCountries() {
   return countries;
 }
 
-// 从活动 location 提取跑过的城市(市/自治州/盟/地区;直辖市按省份名)
+// 从活动 location 提取跑过的城市(市/自治州/盟/地区;直辖市按其所在区/县)
 function extractCities() {
   var cities = [];
   activities.forEach(function(a) {
     var loc = a.location_country;
     if (!loc) return;
     var cityMatch = loc.match(/[\u4e00-\u9fa5]{2,}(市|自治州|盟|地区)/);
-    if (cityMatch) {
-      var cName = cityMatch[0];
-      // 直辖市名(如"北京市")在省/市两级都有 feature,这里取市级;若城市数据无此名则跳过
-      if (cities.indexOf(cName) === -1) cities.push(cName);
+    if (!cityMatch) return;
+    var cName = cityMatch[0];
+    var names;
+    if (MUNICIPALITIES.indexOf(cName) !== -1) {
+      // 直辖市(如"北京市"): 城市层只有市辖区(区/县)feature、没有市级整体面,
+      // 所以按区对应 —— 地址序为「…街道, 海淀区, 北京市, 邮编, 中国」, 取直辖市名前一节
+      names = [];
+      var segs = loc.split(',');
+      for (var i = 0; i < segs.length; i++) {
+        if (segs[i].trim() !== cName) continue;
+        if (i > 0) {
+          var d = segs[i - 1].trim();
+          if (/(区|县)$/.test(d)) names.push(d);
+        }
+      }
+    } else {
+      names = [cName];
     }
+    names.forEach(function(n) { if (cities.indexOf(n) === -1) cities.push(n); });
   });
   return cities;
 }

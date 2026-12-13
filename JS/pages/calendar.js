@@ -406,7 +406,7 @@ function showRaceTooltip(event, races) {
        
        // 显示报名费
        if (race.registrationFee !== undefined && race.registrationFee !== null) {
-           const feeText = race.registrationFee === 0 ? '免费' : race.registrationFee + '元';
+           const feeText = race.registrationFee === 0 ? '免费' : Number(race.registrationFee).toFixed(2) + '元';
            content += `
                <div class="race-tooltip-item">
                    <span class="race-tooltip-label">报名费：</span>${feeText}
@@ -505,14 +505,21 @@ function renderCalendar() {
    let viewRaces = [];
    
    if (currentView === 'month') {
+       // 列表范围跟月网格覆盖走：上月尾部（头部溢出）+ 当月 + 下月头部（尾部溢出），与格子溢出格一致
+       const gridFirstDay = new Date(currentYear, currentMonth, 1).getDay();
+       const gridDaysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+       const lastDow = (gridFirstDay + gridDaysInMonth - 1) % 7;
+       const bleedDays = 6 - lastDow; // 尾部溢出天数（周六结束为 0）
+       const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+       const rangeStart = toISO(new Date(currentYear, currentMonth, 1 - gridFirstDay));
+       const rangeEnd = toISO(new Date(currentYear, currentMonth, gridDaysInMonth + bleedDays));
        viewRaces = upcomingRaces.filter(race => {
            if (race.date === 'TBC') {
                const now = new Date();
                return currentYear === now.getFullYear() && currentMonth === now.getMonth();
            }
-           const raceDate = new Date(race.date);
-           return raceDate.getFullYear() === currentYear && 
-                  raceDate.getMonth() === currentMonth;
+           // 日期均为 YYYY-MM-DD，字符串比较即时间序
+           return race.date >= rangeStart && race.date <= rangeEnd;
        });
    } else {
        viewRaces = upcomingRaces.filter(race => {
@@ -520,7 +527,9 @@ function renderCalendar() {
                return currentYear === new Date().getFullYear();
            }
            const raceDate = new Date(race.date);
-           return raceDate.getFullYear() === currentYear;
+           // 当前年 + 溢出年（12 月格子尾部溢出到下年 1 月，元旦跑等跨年赛事要在默认视图可见）
+           return raceDate.getFullYear() === currentYear ||
+                  raceDate.getFullYear() === currentYear + 1;
        });
    }
    
@@ -612,57 +621,29 @@ function renderMonthView(calendarContainer) {
            const cell = document.createElement('td');
            
            if (i === 0 && j < firstDay) {
-               // 上月的日期
+               // 溢出格：上月日期（12 月格跨年为上年 1 月），该日有赛事则照常标记，点击跳该月
+               const bleedDate = new Date(currentYear, currentMonth - 1, prevDayCount);
                cell.className = 'calendar-day other-month';
                cell.textContent = prevDayCount++;
+               attachBleedCell(cell, bleedDate);
            } else if (dayCount > daysInMonth) {
-               // 下月的日期
+               // 溢出格：下月日期（1 月格跨年为下年 1 月）
+               const bleedDate = new Date(currentYear, currentMonth + 1, nextDayCount);
                cell.className = 'calendar-day other-month';
                cell.textContent = nextDayCount++;
+               attachBleedCell(cell, bleedDate);
            } else {
                // 当月的日期
                const currentDate = new Date(currentYear, currentMonth, dayCount);
                // 使用本地日期字符串，避免时区问题导致的日期偏移
-               const year = currentDate.getFullYear();
-               const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
-               const day = String(currentDate.getDate()).padStart(2, '0');
-               const dateStr = `${year}-${monthStr}-${day}`;
+               const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
                
                cell.className = 'calendar-day';
                cell.textContent = dayCount;
+               cell.dataset.date = dateStr;
                
                // 检查当天是否有赛事
-               const dayRaces = getRacesByDate(dateStr);
-               if (dayRaces.length > 0) {
-                   const raceType = dayRaces[0].category;
-                   const colorClass = raceTypeColorMap[raceType] || raceTypeColorMap['other'];
-                   cell.classList.add(colorClass);
-                   
-                   const isPastRace = dayRaces[0].result && dayRaces[0].result !== '';
-                   cell.classList.add(isPastRace ? 'race-past' : 'race-future');
-                   
-                   if (isPendingLottery(dayRaces[0])) {
-                       cell.classList.add('race-pending-lottery');
-                   }
-                   
-                   if (isToBeRegistered(dayRaces[0])) {
-                       cell.classList.add('race-to-be-registered');
-                   }
-                   
-                   if (isNotSelected(dayRaces[0])) {
-                       cell.classList.add('race-not-selected');
-                   }
-                   
-                   cell.addEventListener('mouseenter', (event) => {
-                       showRaceTooltip(event, dayRaces);
-                   });
-                   cell.addEventListener('mouseleave', () => {
-                       hideRaceTooltip();
-                   });
-                   cell.addEventListener('mousemove', (event) => {
-                       showRaceTooltip(event, dayRaces);
-                   });
-               }
+               markRaceCell(cell, getRacesByDate(dateStr));
                
                dayCount++;
            }
@@ -749,7 +730,12 @@ function renderYearView(calendarContainer) {
        
        // 获取当月的天数
        const daysInMonth = new Date(currentYear, month + 1, 0).getDate();
-       
+        
+       // 溢出格计数：开头补上月日期（1 月跨年为上年 12 月），结尾补下月日期（12 月跨年为下年 1 月）
+       const daysInPrevMonth = new Date(currentYear, month, 0).getDate();
+       let prevDayCount = daysInPrevMonth - firstDay + 1;
+       let nextDayCount = 1;
+        
        // 生成日历单元格
        let dayCount = 1;
        
@@ -760,51 +746,29 @@ function renderYearView(calendarContainer) {
                const cell = document.createElement('td');
                
                if (i === 0 && j < firstDay) {
-                   // 空白单元格
-                   cell.className = 'calendar-day empty';
+                   // 溢出格：上月日期（1 月格跨年为上年 12 月），该日有赛事则照常标记，点击跳该月
+                   const bleedDate = new Date(currentYear, month - 1, prevDayCount);
+                   cell.className = 'calendar-day other-month';
+                   cell.textContent = prevDayCount++;
+                   attachBleedCell(cell, bleedDate);
                } else if (dayCount > daysInMonth) {
-                   // 空白单元格
-                   cell.className = 'calendar-day empty';
+                   // 溢出格：下月日期（12 月格跨年为下年 1 月）
+                   const bleedDate = new Date(currentYear, month + 1, nextDayCount);
+                   cell.className = 'calendar-day other-month';
+                   cell.textContent = nextDayCount++;
+                   attachBleedCell(cell, bleedDate);
                } else {
                    // 当月的日期
                    const currentDate = new Date(currentYear, month, dayCount);
                    // 使用本地日期字符串，避免时区问题导致的日期偏移
-                   const year = currentDate.getFullYear();
-                   const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
-                   const day = String(currentDate.getDate()).padStart(2, '0');
-                   const dateStr = `${year}-${monthStr}-${day}`;
+                   const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
                    
                    cell.className = 'calendar-day';
                    cell.textContent = dayCount;
+                   cell.dataset.date = dateStr;
                    
                    // 检查当天是否有赛事
-                   const dayRaces = getRacesByDate(dateStr);
-                   if (dayRaces.length > 0) {
-                       const raceType = dayRaces[0].category;
-                       const colorClass = raceTypeColorMap[raceType] || raceTypeColorMap['other'];
-                       cell.classList.add(colorClass);
-                       
-                       const isPastRace = dayRaces[0].result && dayRaces[0].result !== '';
-                       cell.classList.add(isPastRace ? 'race-past' : 'race-future');
-                       
-                       if (isPendingLottery(dayRaces[0])) {
-                           cell.classList.add('race-pending-lottery');
-                       }
-                       
-                       if (isToBeRegistered(dayRaces[0])) {
-                           cell.classList.add('race-to-be-registered');
-                       }
-                       
-                       cell.addEventListener('mouseenter', (event) => {
-                           showRaceTooltip(event, dayRaces);
-                       });
-                       cell.addEventListener('mouseleave', () => {
-                           hideRaceTooltip();
-                       });
-                       cell.addEventListener('mousemove', (event) => {
-                           showRaceTooltip(event, dayRaces);
-                       });
-                   }
+                   markRaceCell(cell, getRacesByDate(dateStr));
                    
                    const clickedDay = dayCount;
                    cell.onclick = () => {
@@ -852,6 +816,42 @@ function changeMonth(direction) {
        currentYear++;
    }
    renderCalendar();
+}
+
+// 标记日历格子上的赛事（月/年视图常规格与溢出格共用）：类型色 + 过去/未来 + 候补/待报名 + 悬停提示
+function markRaceCell(cell, dayRaces) {
+   if (!dayRaces || !dayRaces.length) return;
+   const raceType = dayRaces[0].category;
+   const colorClass = raceTypeColorMap[raceType] || raceTypeColorMap['other'];
+   cell.classList.add(colorClass);
+   const isPastRace = dayRaces[0].result && dayRaces[0].result !== '';
+   cell.classList.add(isPastRace ? 'race-past' : 'race-future');
+   if (isPendingLottery(dayRaces[0])) {
+       cell.classList.add('race-pending-lottery');
+   }
+   if (isToBeRegistered(dayRaces[0])) {
+       cell.classList.add('race-to-be-registered');
+   }
+   if (isNotSelected(dayRaces[0])) {
+       cell.classList.add('race-not-selected');
+   }
+   cell.addEventListener('mouseenter', (event) => showRaceTooltip(event, dayRaces));
+   cell.addEventListener('mouseleave', () => hideRaceTooltip());
+   cell.addEventListener('mousemove', (event) => showRaceTooltip(event, dayRaces));
+}
+
+// 溢出格（月份网格边缘的相邻月日期，1 月/12 月格跨年）：该日有赛事则照常标记，点击跳到该日所属月份
+function attachBleedCell(cell, bleedDate) {
+   cell.dataset.date = `${bleedDate.getFullYear()}-${String(bleedDate.getMonth() + 1).padStart(2, '0')}-${String(bleedDate.getDate()).padStart(2, '0')}`;
+   const dayRaces = getRacesByDate(cell.dataset.date);
+   if (dayRaces.length === 0) return;
+   markRaceCell(cell, dayRaces);
+   cell.onclick = () => {
+       currentYear = bleedDate.getFullYear();
+       currentMonth = bleedDate.getMonth();
+       currentView = 'month';
+       renderCalendar();
+   };
 }
 
 // 根据日期获取赛事
@@ -907,6 +907,8 @@ function updateCalendarDimmedDates(filteredRaces, allViewRaces) {
  * 获取日历格子的日期
  */
 function getCellDate(cell) {
+   // 渲染时写入的真实日期（溢出格的日期号与所属月份不一致，不能用标题+数字推算）
+   if (cell.dataset.date) return cell.dataset.date;
    const table = cell.closest('table');
    if (!table) return null;
    
@@ -1149,7 +1151,7 @@ function createRaceItemElement(race, isPendingLottery = false) {
     
     // 报名费
     if (race.registrationFee !== undefined && race.registrationFee !== null) {
-        const feeText = race.registrationFee === 0 ? '免费' : race.registrationFee + '元';
+        const feeText = race.registrationFee === 0 ? '免费' : Number(race.registrationFee).toFixed(2) + '元';
         extraInfoItems.push(`<span class="race-info-item fee-item">报名费：${feeText}</span>`);
     }
     

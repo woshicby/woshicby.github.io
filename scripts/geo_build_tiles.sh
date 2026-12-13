@@ -35,7 +35,10 @@ tippecanoe -e tiles/province "${OPTS[@]}" -Z3 -z7 --simplification=6 -l province
 
 # 城市层只到 z9: 再往上放大由 z9 瓦片过采样(半透明区县填色看不出明显差别), 换来瓦片文件数少 3/4
 # (z6-9 约 3.9k 个文件/1.7MB; 到 z10 会涨到 14.8k 个文件 —— 目录式瓦片的代价就是文件数)
-echo "=== 3/3 城市级 z6-9 (475 区县) ==="
+# 城市层 = 363 地级市多边形 + 112 个直辖市市辖区(区/县, 含沪/津/渝/京及港澳), 共 475。
+# 直辖市在城市级**按区对应**: 前端 extractCities() 对「北京市」等取地址里前一节(如「海淀区」),
+# 城市层没有市级整体面, 不要按市名过滤(那样直辖市永远不亮)。改母本后重跑本脚本再提交 tiles/。
+echo "=== 3/3 城市级 z6-9 (363 地级市 + 112 直辖市市辖区, 共 475) ==="
 tippecanoe -e tiles/city "${OPTS[@]}" -Z6 -z9 --simplification=6 -l city JSON/sports-china_cities.json
 
 echo
@@ -48,4 +51,5 @@ done
 echo "  合计: $(find tiles -name '*.pbf' | wc -l | tr -d ' ') 个文件 / $(du -sh tiles | cut -f1)"
 echo
 echo "=== 抽查瓦片(图层名与属性应只有 name) ==="
-tippecanoe-decode tiles/province/4/13/6.pbf 2>/dev/null | head -5 || echo "(该坐标无瓦片, 跳过)"
+# tippecanoe-decode 对单瓦片文件需显式跟 zoom x y(缺了会报 "zoom/x/y must be specified")
+tippecanoe-decode tiles/province/4/13/6.pbf 4 13 6 2>/dev/null | head -5 || echo "(该坐标无瓦片, 跳过)"

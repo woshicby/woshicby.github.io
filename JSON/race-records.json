@@ -847,15 +847,15 @@
             "category": "路跑",
             "event": "10km",
             "distance": "10公里",
-            "status": "registered",
+            "status": "finished",
             "registrationFee": 97,
             "accommodationBooked": "not-needed",
-            "result": "",
+            "result": "0:57:39",
             "pace": "",
             "season": "2026秋季",
             "certification": [],
             "eventSeries": "青岛山海四季跑",
-            "activityLink": ""
+            "activityLink": "sports-activity.html?id=1797041286000"
       },
       {
             "id": 42,
@@ -895,5 +895,24 @@
             "certification": [],
             "eventSeries": "海口湾路跑段位赛",
             "activityLink": ""
+      },
+      {
+        "id": 45,
+        "name": "2027青岛即墨古城迎新纳福跑",
+        "date": "2027-01-01",
+        "startTime": "09:00",
+        "location": "山东省青岛市即墨区即墨古城",
+        "category": "路跑",
+        "event": "5km",
+        "distance": "5公里",
+        "status": "registered",
+        "registrationFee": 60,
+        "accommodationBooked": "not-needed",
+        "result": "",
+        "pace": "",
+        "season": "2026秋季",
+        "certification": [],
+        "eventSeries": "即墨古城迎新纳福跑",
+        "activityLink": ""
       }
 ]

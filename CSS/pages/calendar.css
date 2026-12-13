@@ -205,10 +205,9 @@
    opacity: 0.9;
 }
 
-/* 其他月份的日期 */
+/* 其他月份的日期（溢出格）：整体淡化，与正常格拉开明显对比 */
 .calendar-day.other-month {
-   color: var(--secondary-text-color);
-   background-color: var(--inset-background);
+   opacity: 0.45;
 }
 
 /* 有赛事的日期样式 - 通用 */

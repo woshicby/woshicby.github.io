@@ -1,7 +1,7 @@
 /**
  * 全站导航栏生成脚本
  *
- * 职责: 在所有页面自动生成顶部导航栏(首页/博客/书影音/灵感碎片/个人成果/视频/工具/运动/赛事/票据),
+ * 职责: 在所有页面自动生成顶部导航栏(首页/博客/书影音/灵感碎片/个人成果/视频/工具/运动/赛事/票据/影院座位),
  *       根据当前页面高亮对应导航项,并处理移动端汉堡菜单的展开/收起。
  *
  * 加载: 所有 HTML 在 <head> 中引用本文件,页面加载完成后自动执行。
@@ -21,7 +21,8 @@ document.addEventListener('DOMContentLoaded', function() {
         { href: './tools.html', label: '小工具&小游戏' },
         { href: './sports.html', label: '体育运动' },
         { href: './races.html', label: '赛事' },
-        { href: './tickets.html', label: '票据收藏' }
+        { href: './tickets.html', label: '票据收藏' },
+        { href: './seats.html', label: '影院座位' }
     ];
 
     /**

@@ -104,6 +104,32 @@ class TicketsManager extends FilterableListManager {
         this.renderHallFilter();
         this.renderSeatFilter();
         this.applyFilters();
+        this.handleOpenParam(urlParams.get('open'));
+    }
+
+    /**
+     * 深链 ?open=日期8位_标题：直接打开票据详情（从影评页互链跳入）
+     */
+    handleOpenParam(open) {
+        if (!open) return;
+        const keyOf = t => (t.date || '').substring(0, 10).replace(/-/g, '') + '_' + (t.title || '');
+        const t = this.allTickets.find(v => keyOf(v) === open);
+        if (!t) return;
+        // 当前类型筛选排除了该票据时，切到它的类型
+        if (this.currentTypes.size && !this.currentTypes.has(t.type)) {
+            this.currentTypes = new Set([t.type]);
+            this.syncTypeTabs();
+            this.syncTypeUrl();
+            this.applyFilters();
+        }
+        const card = Array.from(document.querySelectorAll('.ticket-card')).find(c => c._ticket === t);
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            this.openDetail(card);
+        }
+        const p = getUrlParams();
+        p.delete('open');
+        setUrlParams(p);
     }
 
     /**
@@ -581,7 +607,7 @@ class TicketsManager extends FilterableListManager {
         if (price === null || price === undefined) return '';
         const num = typeof price === 'number' ? price : parseFloat(price);
         if (isNaN(num)) return '';
-        return '¥' + (num % 1 === 0 ? num : num.toFixed(1));
+        return '¥' + num.toFixed(2);
     }
 
     /**
@@ -602,11 +628,10 @@ class TicketsManager extends FilterableListManager {
         return items.reduce((sum, t) => sum + Math.max(1, (t.seat || []).length), 0);
     }
 
-    /** 格式化均价：精确到百分位，但不强制显示小数点后两位 */
+    /** 格式化均价：精确到百分位（统一显示两位小数） */
     formatAvgPrice(num) {
         if (isNaN(num)) return '';
-        if (num % 1 === 0) return num.toString();
-        return parseFloat(num.toFixed(2)).toString();
+        return num.toFixed(2);
     }
 
     /** 格式化总金额，多张票时附带张数与平均每张票价；0 元票计入张数，总额为 0 也显示 */
@@ -1118,6 +1143,19 @@ class TicketsManager extends FilterableListManager {
             html += `</div>`;
         }
         html += `</div>`;
+
+        // 跨页跳转（电影票）：影评 / 影厅座位图
+        const dt = card._ticket;
+        if (dt && dt.type === 'movie') {
+            html += `<div class="detail-crosslinks">`;
+            if (dt.subjectId) {
+                html += `<a class="detail-crosslink" href="reviews.html?open=${encodeURIComponent(dt.subjectId)}">⭐ 查看影评</a>`;
+            }
+            if (dt.location && dt.hall) {
+                html += `<a class="detail-crosslink" href="seats.html?hall=${encodeURIComponent(dt.location + '|' + dt.hall)}">🪑 影厅座位图</a>`;
+            }
+            html += `</div>`;
+        }
 
         content.innerHTML = html;
         overlay.classList.add('active');

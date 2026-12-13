@@ -524,6 +524,7 @@ class ReviewsManager extends FilterableListManager {
         const month = urlParams.get('month');
         const region = urlParams.get('region');
         const sort = urlParams.get('sort');
+        const open = urlParams.get('open');
 
         if (category && this.allData[category]) {
             this.currentCategory = category;
@@ -619,6 +620,49 @@ class ReviewsManager extends FilterableListManager {
         this.renderRegionFilter();
         this.renderTimeFilter();
         this.applyFilters();
+        this.handleOpenParam(open);
+    }
+
+    /**
+     * 深链 ?open=豆瓣ID：直接打开对应评价详情
+     * （从座位页/票据页互链跳入；会按需切换分类并放宽可能隐藏条目的筛选）
+     */
+    handleOpenParam(open) {
+        if (!open) return;
+        const re = new RegExp('subject/' + open + '(?:[/?#]|$)');
+        let foundCat = null, foundItem = null;
+        for (const cat of ['movie', 'book', 'music', 'game', 'drama']) {
+            const items = this.getCategoryItems(cat);
+            const it = items.find(item => typeof item.link === 'string' && re.test(item.link));
+            if (it) { foundCat = cat; foundItem = it; break; }
+        }
+        if (!foundItem) return;
+        if (this.currentCategory !== foundCat) {
+            this.currentCategory = foundCat;
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-category') === foundCat);
+            });
+        }
+        // 放宽可能把目标条目过滤掉的筛选：清掉 URL 上的 search/status 等参数（applyFilters 从 URL 读）
+        this.currentStatus = null;
+        const p0 = getUrlParams();
+        p0.delete('search');
+        p0.delete('status');
+        p0.delete('ratingStatus');
+        p0.delete('ratingLevel');
+        p0.delete('time');
+        p0.delete('month');
+        p0.delete('region');
+        history.replaceState(null, '', location.pathname + (p0.toString() ? '?' + p0.toString() : ''));
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.value = '';
+        this.applyFilters();
+        const card = document.querySelector('.review-item[data-id="' + CSS.escape(foundItem.link) + '"]');
+        if (card) this.openReviewDetail(card);
+        // 移除 open 参数（其余筛选参数由 updateUrlParams 维护）
+        const p = getUrlParams();
+        p.delete('open');
+        history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p.toString() : ''));
     }
 
     /**
@@ -1467,15 +1511,21 @@ class ReviewsManager extends FilterableListManager {
 
         // === 分割线 + 观影记录区域 ===
         if (subjectId && this.ticketsData && this.ticketsData.length > 0) {
-            const tickets = this.ticketsData.filter(t => t.subjectId === subjectId);
+            let tickets = this.ticketsData.filter(t => t.subjectId === subjectId);
+            // 本片无票的特典/加映短片: 用 relatedSubjectId 显式挂正片的票据(不用日期推断, 避免同日多片互相串票)
+            if (review.relatedSubjectId) {
+                const related = this.ticketsData.filter(t => t.subjectId === review.relatedSubjectId);
+                tickets = [...new Set([...tickets, ...related])];
+            }
             if (tickets.length > 0) {
+                this._detailTickets = tickets;
                 html += '<div class="detail-review-divider"></div>';
                 html += '<div class="detail-tickets-section">';
                 html += `<h3 class="detail-tickets-title">观影记录（共${tickets.length}次）</h3>`;
                 html += '<div class="detail-tickets-grid">';
 
                 tickets.forEach((ticket, idx) => {
-                    html += `<div class="detail-ticket-card" data-ticket-idx="${idx}">`;
+                    html += `<div class="detail-ticket-card clickable" data-ticket-idx="${idx}">`;
 
                     // 票据图片（缩略图）
                     if (ticket.images && ticket.images.length > 0) {
@@ -1491,6 +1541,7 @@ class ReviewsManager extends FilterableListManager {
 
                     // 票据信息（紧凑）
                     html += '<div class="detail-ticket-info">';
+                    if (ticket.title) html += `<div class="detail-ticket-title" title="${ticket.title}">${ticket.title}</div>`;
                     const dateStr = ticket.date ? ticket.date.substring(0, 10) : '';
                     if (dateStr) html += `<div class="detail-ticket-date">${dateStr}</div>`;
                     if (ticket.location) html += `<div class="detail-ticket-loc">${ticket.location}</div>`;
@@ -1498,7 +1549,7 @@ class ReviewsManager extends FilterableListManager {
                     if (ticket.seat && ticket.seat.length) html += `<div>💺 ${ticket.seat.join(' / ')}</div>`;
                     const seatCount = (ticket.seat || []).length;
                     if (ticket.price) {
-                        const priceStr = seatCount > 1 ? `¥${ticket.price}（共${seatCount}张）` : `¥${ticket.price}`;
+                        const priceStr = seatCount > 1 ? `¥${Number(ticket.price).toFixed(2)}（共${seatCount}张）` : `¥${Number(ticket.price).toFixed(2)}`;
                         html += `<div>💰 ${priceStr}</div>`;
                     }
                     html += '</div>';
@@ -1521,7 +1572,7 @@ class ReviewsManager extends FilterableListManager {
             card.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const idx = parseInt(card.getAttribute('data-ticket-idx'), 10);
-                const tickets = subjectId ? this.ticketsData.filter(t => t.subjectId === subjectId) : [];
+                const tickets = this._detailTickets || [];
                 if (tickets[idx]) {
                     this.openTicketDetail(tickets[idx]);
                 }
@@ -1579,11 +1630,20 @@ class ReviewsManager extends FilterableListManager {
         if (ticket.hall) html += `<span class="detail-meta-item">🎬 ${ticket.hall}</span>`;
         if (ticket.seat && ticket.seat.length) html += `<span class="detail-meta-item">💺 ${ticket.seat.join(' / ')}</span>`;
         if (ticket.price) {
-            const priceStr = seatCount > 1 ? `¥${ticket.price}（共${seatCount}张）` : `¥${ticket.price}`;
+            const priceStr = seatCount > 1 ? `¥${Number(ticket.price).toFixed(2)}（共${seatCount}张）` : `¥${Number(ticket.price).toFixed(2)}`;
             html += `<span class="detail-meta-item">💰 ${priceStr}</span>`;
         }
         if (ticket.platform) html += `<span class="detail-meta-item">🎫 ${ticket.platform}</span>`;
         html += '</div>';
+        html += '</div>';
+
+        // 跨页跳转：票据收藏 / 影厅座位图
+        html += '<div class="detail-crosslinks">';
+        const date8 = (ticket.date || '').substring(0, 10).replace(/-/g, '');
+        if (date8) html += `<a class="detail-crosslink" href="tickets.html?open=${encodeURIComponent(date8 + '_' + title)}">🎫 在票据收藏中查看</a>`;
+        if (ticket.location && ticket.hall) {
+            html += `<a class="detail-crosslink" href="seats.html?hall=${encodeURIComponent(ticket.location + '|' + ticket.hall)}">🪑 影厅座位图</a>`;
+        }
         html += '</div>';
 
         content.innerHTML = html;
